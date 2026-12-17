@@ -1,0 +1,47 @@
+# Rebuild the card catalog snapshot once a day and publish the page.
+name: update
+
+on:
+  schedule:
+    - cron: "30 21 * * *"   # every day 21:30 UTC (06:30 JST), after the source data is refreshed
+  workflow_dispatch:         # can also be started by hand from the Actions tab
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch catalog and prices
+        run: node program/build-catalog.js
+      - name: Build site
+        run: node program/build-site.js
+      - name: Check output
+        run: test -s site/index.html && test -s site/catalog/pokemon.json && test -s site/catalog/onepiece.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
