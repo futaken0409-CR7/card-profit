@@ -12,6 +12,19 @@ const ONEPIECE = {
   パラレル: 'Parallel', コミパラ: 'Manga', スペシャル: 'SP', 宝箱: 'Treasure',
 };
 
+// ポケモンの名前以外でよく使う言葉（すがたの違い・トレーナーズ）。名簿に無い物は辞書を作る時に落とす。
+const POKEMON_EXTRA = {
+  メガ: 'Mega', ゲンシ: 'Primal', アローラ: 'Alolan', ガラル: 'Galarian', ヒスイ: 'Hisuian', パルデア: 'Paldean', かがやく: 'Radiant', ひかる: 'Shining', わるい: 'Dark', やさしい: 'Light',
+  博士の研究: "Professor's Research", ボスの指令: "Boss's Orders", ナンジャモ: 'Iono', リーリエ: 'Lillie', マリィ: 'Marnie', シロナ: 'Cynthia', カイ: 'Irida', セレナ: 'Serena', メイ: 'Rosa', ルチア: 'Lisia',
+  アセロラ: 'Acerola', カミツレ: 'Elesa', カトレア: 'Caitlin', エリカ: 'Erika', ミモザ: 'Miriam', ペパー: 'Arven', ネモ: 'Nemona', ボタン: 'Penny', キハダ: 'Dendra', オモダカ: 'Geeta',
+  チリ: 'Rika', ビワ: 'Eri', メロコ: 'Mela', サザレ: 'Perrin', ゼイユ: 'Carmine', スグリ: 'Kieran', ブライア: 'Briar', タロ: 'Lacey', ジニア: 'Jacq', クラベル: 'Clavell',
+  ユウリ: 'Gloria', ソニア: 'Sonia', ルリナ: 'Nessa', サイトウ: 'Bea', メロン: 'Melony', クララ: 'Klara', ホップ: 'Hop', ダンデ: 'Leon', キバナ: 'Raihan', ビート: 'Bede',
+  ミヅキ: 'Selene', ルザミーネ: 'Lusamine', グラジオ: 'Gladion', マオ: 'Mallow', スイレン: 'Lana', ハウ: 'Hau', カスミ: 'Misty', タケシ: 'Brock', サカキ: 'Giovanni', ナツメ: 'Sabrina',
+  ハルカ: 'May', ヒカリ: 'Dawn', フウロ: 'Skyla', アイリス: 'Iris', コルニ: 'Korrina', ツツジ: 'Roxanne', グズマ: 'Guzma', マーマネ: 'Sophocles', ククイ: 'Kukui', アカギ: 'Cyrus',
+  ふしぎなアメ: 'Rare Candy', ハイパーボール: 'Ultra Ball', クイックボール: 'Quick Ball', ネストボール: 'Nest Ball', ポケモンいれかえ: 'Switch', ポケモン入れ替え: 'Switch', なかよしポフィン: 'Buddy-Buddy Poffin',
+  ペパーの: "Arven's", ナンジャモの: "Iono's", リーリエの: "Lillie's", マリィの: "Marnie's", Nの: "N's", ホップの: "Hop's", シロナの: "Cynthia's", ロケット団の: "Team Rocket's", ロケット団: 'Team Rocket',
+};
+
 const kata = (s) => s.replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
 
 // 返事: q = 置き換えた後の探す言葉、unknown = 辞書に無かった日本語、changed = 置き換えた組
@@ -42,4 +55,4 @@ function translate(text, dict) {
   return { q: out.join(' '), unknown, changed };
 }
 
-module.exports = { translate, ONEPIECE };
+module.exports = { translate, ONEPIECE, POKEMON_EXTRA };

@@ -62,20 +62,7 @@ async function get(url, asText = false) {
     console.log(`${game}: ${Object.keys(gmap).length} セット・${rows.length} 行・失敗 ${failed}`);
   }
 
-  // ポケモンの日本語名→英語名（PokeAPI の公開データ・無料・鍵なし）
-  try {
-    const csv = await get('https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv', true);
-    const ja = {}, en = {};
-    for (const line of csv.split(/\r?\n/).slice(1)) {
-      const m = /^(\d+),(\d+),([^,]*),/.exec(line + ',');
-      if (!m) continue;
-      if (m[2] === '1') ja[m[1]] = m[3];
-      if (m[2] === '9') en[m[1]] = m[3];
-    }
-    const dict = {};
-    for (const id of Object.keys(ja)) if (en[id]) dict[ja[id]] = en[id];
-    fs.writeFileSync(path.join(OUT, 'ja-pokemon.json'), JSON.stringify(dict));
-    console.log(`日本語名の辞書: ポケモン ${Object.keys(dict).length} 件`);
-  } catch (e) { console.log('日本語名の辞書は作れませんでした:', e.message); }
+  // 日本語名の辞書（作れなくても名簿は出す）
+  try { await require('./build-dict').buildDicts(); } catch (e) { console.log('日本語名の辞書は作れませんでした:', e.message); }
   console.log(`終わり。取りに行った回数 ${count}`);
 })().catch((e) => { console.error('失敗:', e.message); process.exit(1); });

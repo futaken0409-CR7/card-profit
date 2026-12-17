@@ -15,11 +15,11 @@ const CAT = path.join(__dirname, 'catalog');
 const hasCatalog = ['pokemon.json', 'onepiece.json'].every((f) => fs.existsSync(path.join(CAT, f)));
 if (hasCatalog) {
   fs.mkdirSync(path.join(OUT, 'catalog'), { recursive: true });
-  for (const f of ['pokemon.json', 'onepiece.json', 'ja-pokemon.json']) if (fs.existsSync(path.join(CAT, f))) fs.copyFileSync(path.join(CAT, f), path.join(OUT, 'catalog', f));
+  for (const f of ['pokemon.json', 'onepiece.json', 'ja-pokemon.json', 'ja-onepiece.json']) if (fs.existsSync(path.join(CAT, f))) fs.copyFileSync(path.join(CAT, f), path.join(OUT, 'catalog', f));
 }
 const getJson = "function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('読めませんでした '+r.status);return r.json();});}";
 const lib = wrap(read('calc.js'), 'Calc') + wrap(read('ja.js'), 'Ja') + wrap(read('local-api.js'), 'LocalApi') +
-  `window.LOCAL = window.LocalApi.createLocalApi({ calc: window.Calc, storage: window.localStorage, ja: window.Ja${hasCatalog ? `, loadCatalog: function(g){return (${getJson})('catalog/'+g+'.json');}, loadDict: function(){return (${getJson})('catalog/ja-pokemon.json');}` : ''} });\n` +
+  `window.LOCAL = window.LocalApi.createLocalApi({ calc: window.Calc, storage: window.localStorage, ja: window.Ja${hasCatalog ? `, loadCatalog: function(g){return (${getJson})('catalog/'+g+'.json');}, loadDict: function(g){return (${getJson})('catalog/ja-'+g+'.json');}` : ''} });\n` +
   "if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});\n";
 
 // アイコンは program\icons から写す（GitHub の上で作る時も同じ物が入るように）。

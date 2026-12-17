@@ -35,10 +35,13 @@ function createLocalApi({ calc, storage, today = () => calc.localDate(), loadCat
   }
   async function dictFor(game) {
     if (!ja) return {};
-    if (game === 'onepiece') return ja.ONEPIECE;
-    if (cache.dict) return cache.dict;
-    try { cache.dict = (loadDict && (await loadDict())) || {}; } catch { return {}; } // 辞書が無くても英語と型番では探せる
-    return cache.dict;
+    const hand = game === 'onepiece' ? ja.ONEPIECE : ja.POKEMON_EXTRA;
+    cache.dict = cache.dict || {};
+    if (cache.dict[game]) return cache.dict[game];
+    let file = {};
+    try { file = (loadDict && (await loadDict(game))) || {}; } catch { return hand; } // 辞書が読めなくても、手書き分・英語・型番では探せる
+    cache.dict[game] = { ...file, ...hand };
+    return cache.dict[game];
   }
   const dayOf = (c) => String(c.data_updated || '').slice(0, 10);
   function overseasRecord(d, card, c) {
@@ -195,8 +198,13 @@ function createLocalApi({ calc, storage, today = () => calc.localDate(), loadCat
       const c = await catalog(game);
       const groupId = Number(params.get('group') || 0);
       const tr = ja ? ja.translate(params.get('q') || '', await dictFor(game)) : { q: params.get('q') || '', unknown: [], changed: [] };
-      const tokens = tr.q.split(/\s+/).filter(Boolean).map(cnorm).filter(Boolean);
-      const base = { dataUpdated: c.data_updated, fx: c.fx || null, translated: tr.changed, unknown: tr.unknown, snapshot: true };
+      // 辞書に無い日本語は、ほかに探せる言葉があれば外して探す（外した事は画面に出す）。
+      let words = tr.q.split(/\s+/).filter(Boolean);
+      const known = words.filter((w) => !tr.unknown.includes(w));
+      const dropped = known.length || groupId ? tr.unknown : [];
+      if (dropped.length) words = known;
+      const tokens = words.map(cnorm).filter(Boolean);
+      const base = { dataUpdated: c.data_updated, fx: c.fx || null, translated: tr.changed, unknown: tr.unknown, dropped, snapshot: true };
       if (!tokens.length && !groupId) return { ...base, items: [], total: 0, note: 'セットを選ぶか、型番・カード名を入れてください。' };
       if (!c.hay) c.hay = c.rows.map((r) => cnorm(`${r[2]} ${r[3]} ${(c.groups[r[0]] || [])[1] || ''}`));
       const hits = [];
@@ -206,8 +214,13 @@ function createLocalApi({ calc, storage, today = () => calc.localDate(), loadCat
         if (groupId && r[0] !== groupId) continue;
         if (!tokens.every((t) => c.hay[i].includes(t))) continue;
         total++;
-        if (hits.length < 120) hits.push({ product_id: r[1], group_id: r[0], name: r[2], number: r[3], rarity: r[4], image_url: '', url: '', group_name: (c.groups[r[0]] || [''])[0], sub_type: r[5], market: r[6], market_jpy: r[6] != null && c.fx ? Math.round(r[6] * c.fx.rate) : null });
+        // 言葉が丸ごと合うカードを先に出す（「Uta」で「Haruta」が先に来ないように）。
+        const nameWords = r[2].toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+        const score = tokens.filter((t) => nameWords.includes(t) || cnorm(r[3]) === t).length;
+        hits.push({ score, product_id: r[1], group_id: r[0], name: r[2], number: r[3], rarity: r[4], image_url: '', url: '', group_name: (c.groups[r[0]] || [''])[0], sub_type: r[5], market: r[6], market_jpy: r[6] != null && c.fx ? Math.round(r[6] * c.fx.rate) : null });
       }
+      hits.sort((a, b) => b.score - a.score);
+      hits.length = Math.min(hits.length, 120);
       return { ...base, items: hits, total, note: total > hits.length ? `${total}件のうち初めの ${hits.length}件です。言葉を足して絞ってください。` : '' };
     },
 
