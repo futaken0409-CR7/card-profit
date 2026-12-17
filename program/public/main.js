@@ -355,7 +355,7 @@ function verifyHtml() {
   if (noApi()) return `<div>${apiTag()}</div><div class="muted small">自動で取った価格は 0件です。入っている価格は全部、手入力（とサンプル）です。</div>`;
   const v = S.update.verify, k = S.update.catalog;
   const got = v ? v.steps.reduce((a, s) => a + (s.ok && s.count ? s.count : 0), 0) : 0;
-  return `<div>${apiTag()}</div>
+  return `<div>${apiTag()}</div>${window.BUILD ? `<div class="muted small">この版: ${esc(window.BUILD)}（作った日時・世界標準時）</div>` : ""}
     <div class="row"><button class="main" data-act="verify"${verifyBusy ? ' disabled' : ''}>${verifyBusy ? '確かめています…' : '接続を確かめる'}</button></div>
     ${v ? `<div class="kv"><span>取得元 <b>${esc(v.source)}</b></span><span>確かめた日時 <b>${when(v.checked_at)}</b></span></div>
     <div class="scroll"><table><thead><tr><th>確かめた事</th><th>状態</th><th>結果</th><th>時間</th></tr></thead><tbody>${v.steps.map((s) => `<tr><td>${esc(s.name)}<div class="muted small resp">${esc(s.url)}</div>${s.response ? `<div class="muted small resp">返事: ${esc(s.response)}</div>` : ''}</td><td><span class="tag ${s.ok ? (s.count === 0 ? 'caution' : 'recommend') : 'over'}">${s.ok ? (s.count === 0 ? '対象なし' : 'OK') : 'エラー'}</span></td><td class="left">${esc(s.summary)}</td><td>${s.ms}ms</td></tr>`).join('')}</tbody></table></div>` : ''}

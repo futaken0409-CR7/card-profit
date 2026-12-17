@@ -72,6 +72,8 @@ function build(game, sources, hand, always) {
   for (const [j, e] of Object.entries(hand)) add(j, e, false);       // 手書き分が先（同じ言葉は手書きを優先）
   for (const [j, e] of always) add(j, e, true);                        // ポケモンの名前は名簿に無くても入れる
   for (const list of sources) { for (const [j, e] of list) add(j, e, false); }
+  // 土台（前に作れた辞書）。外のデータが取れなかった日でも、これより小さくならない。
+  try { for (const [j, e] of Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, 'dict-base', `ja-${game}.json`), 'utf8')))) add(j, e, false); } catch { /* 土台が無ければ無しで作る */ }
   for (const list of sources) { for (const [j, e] of parts(list)) add(j, e, false); }
   fs.writeFileSync(path.join(OUT, `ja-${game}.json`), JSON.stringify(dict));
   return stat;

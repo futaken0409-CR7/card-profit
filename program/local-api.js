@@ -260,6 +260,17 @@ function createLocalApi({ calc, storage, today = () => calc.localDate(), loadCat
           if (c.fx) d.fx = { ...c.fx, source: '名簿の写しを作った時の為替' };
         } catch (e) { steps.push({ name: `${game} の名簿の写し`, url, ok: false, ms: Date.now() - t0, summary: e.message, response: '' }); }
       }
+      for (const game of GAMES) {
+        const t0 = Date.now();
+        const url = `catalog/ja-${game}.json`;
+        const hand = Object.keys(game === 'onepiece' ? ja.ONEPIECE : ja.POKEMON_EXTRA).length;
+        try {
+          if (cache.dict) delete cache.dict[game];
+          const file = (ja && loadDict && (await loadDict(game))) || {};
+          const n = Object.keys(file).length;
+          steps.push({ name: `${game === 'pokemon' ? 'ポケモン' : 'ワンピース'} の日本語名の辞書`, url, ok: true, ms: Date.now() - t0, count: n, summary: `${n} 語`, response: '' });
+        } catch (e) { steps.push({ name: `${game === 'pokemon' ? 'ポケモン' : 'ワンピース'} の日本語名の辞書`, url, ok: false, ms: Date.now() - t0, summary: `読めませんでした（${e.message}）。手で入れた ${hand} 語だけで探します。`, response: '' }); }
+      }
       d.verify = { checked_at: new Date().toISOString(), ok: steps.every((s) => s.ok), source: CATALOG_SOURCE, snapshot: true, steps };
       save(d);
       return { result: d.verify, ...state(d) };
